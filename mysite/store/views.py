@@ -1,9 +1,25 @@
-from rest_framework import status, generics, viewsets
+from rest_framework import status, generics, viewsets, views
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
+import os
+from django.conf import settings
+import joblib
+
+model_path = os.path.join(settings.BASE_DIR, 'model.pkl')
+model = joblib.load(model_path)
+
+scaler_path = os.path.join(settings.BASE_DIR, 'scaler.pkl')
+scaler = joblib.load(scaler_path)
+
+neighborhoods = [
+    "Blueste", "BrDale", "BrkSide", "ClearCr", "CollgCr", "Crawfor",
+    "Edwards", "Gilbert", "IDOTRR", "MeadowV", "Mitchel", "NAmes",
+    "NPkVill", "NWAmes", "NoRidge", "NridgHt", "OldTown", "SWISU",
+    "Sawyer", "SawyerW", "Somerst", "StoneBr", "Timber", "Veenker"
+]
 
 from .models import (
     UserProfile,
@@ -32,6 +48,7 @@ from .serializers import (
     PropertyDetailSerializer,
     PropertyImageSerializer,
     ReviewSerializer,
+    HousePredictSerializer
 )
 
 
@@ -129,3 +146,29 @@ class PropertyImageViewSet(viewsets.ModelViewSet):
 class ReviewViewSet(viewsets.ModelViewSet):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
+
+
+class HousePredictViews(views.APIView):
+    def post(self, requests):
+        serializer = HousePredictSerializer(data=requests.data)
+        if serializer.is_valid():
+            data = serializer.validated_data
+            neighborhood = data.get('Neighborhood')
+            neighborhood_1_0 = [1 if neighborhood == i else 0 for i in neighborhoods]
+
+
+            house_data =[
+                data['GrLivArea'],
+                data['YearBuilt'],
+                data['GarageCars'],
+                data['TotalBsmtSF'],
+                data['FullBath'],
+                data['OverallQual'],
+            ]+ neighborhood_1_0
+
+            scaled_data = scaler.transform([house_data])
+            pred = model.predict(scaled_data)[0]
+            new_data = serializer.save(predict=pred)
+            return Response({'house predict price': round(pred, 2), 'data': HousePredictSerializer(new_data).data},status=status.HTTP_200_OK)
+
+        return Response({"error": "Invalid data"}, status=status.HTTP_400_BAD_REQUEST)

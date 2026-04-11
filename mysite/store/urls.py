@@ -2,7 +2,7 @@ from .views import (UserProfileViewSet, CountryListAPIView, CountryDetailAPIView
                     RegionListAPIView, RegionDetailAPIView, CityListAPIView, CityDetailAPIView,
                     DistrictListAPIView, DistrictDetailAPIView,
                     RegisterView, LoginView, LogoutView,PropertyListAPIView,
-                    PropertyDetailAPIView, PropertyImageViewSet, ReviewViewSet, )
+                    PropertyDetailAPIView, PropertyImageViewSet, ReviewViewSet, HousePredictViews)
 from rest_framework import routers
 from django.urls import path, include
 
@@ -32,4 +32,6 @@ urlpatterns = [
     path('district/<int:pk>/', DistrictDetailAPIView.as_view()),
     path('property/', PropertyListAPIView.as_view()),
     path('property/<int:pk>/', PropertyDetailAPIView.as_view()),
+
+    path('predict/', HousePredictViews.as_view(), name='House-predict'),
 ]

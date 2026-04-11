@@ -99,3 +99,14 @@ class Review(models.Model):
 
     def __str__(self):
         return self.rating
+
+class HousePredict(models.Model):
+    GrLivArea = models.IntegerField()
+    YearBuilt = models.IntegerField()
+    GarageCars = models.IntegerField()
+    TotalBsmtSF = models.IntegerField()
+    FullBath  = models.IntegerField()
+    OverallQual = models.IntegerField()
+    Neighborhood =  models.CharField(max_length=32)
+    SalePrice = models.FloatField(null=True, blank=True)
+    predict = models.FloatField(null=True, blank=True)

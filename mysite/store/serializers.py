@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import UserProfile, Country, Region, City, District, Property, PropertyImages, Review
+from .models import UserProfile, Country, Region, City, District, Property, PropertyImages, Review, HousePredict
 
 
 
@@ -151,3 +151,9 @@ class PropertyDetailSerializer(serializers.ModelSerializer):
             'address', 'area', 'price', 'rooms', 'floor', 'total_floors', 'condition',
             'documents', 'seller', 'images', 'reviews'
         ]
+
+
+class HousePredictSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HousePredict
+        fields = '__all__'
